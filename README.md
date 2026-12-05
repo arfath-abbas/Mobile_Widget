@@ -1,6 +1,6 @@
 # Mobile_Widget
 
-An Android home screen widget that shows today's **Bangalore** gold prices (24K, 22K, 18K) and **silver**, all per gram, with an up or down marker showing the last price move.
+An Android (and iPhone, via Scriptable) home screen widget that shows today's **Bangalore** gold prices (24K, 22K, 18K) and **silver**, all per gram, with an up or down marker showing the last price move.
 
 I built it for my parents: no app to open, no login, just the prices on the home screen. It costs nothing to run.
 
@@ -31,7 +31,7 @@ The widget never scrapes a website itself. If GoodReturns changes its page layou
 
 | Area | Detail |
 | --- | --- |
-| Platform | Android 7.0 or newer (minSdk 24), built against SDK 34 |
+| Platform | Android 7.0 or newer (minSdk 24), built against SDK 34. iPhone via the free Scriptable app |
 | Language | Kotlin 1.9.24, no third-party libraries |
 | Build | Android Gradle Plugin 8.5.2, Gradle 8.9, JDK 17 |
 | Widget | Home screen widget, default 4x3 cells, resizable, `RemoteViews` layout |
@@ -60,10 +60,25 @@ The widget never scrapes a website itself. If GoodReturns changes its page layou
 3. Install it. To update later, download the new APK from the same link and install over the old one. The widget stays where it is.
 4. Long-press the home screen, tap **Widgets**, find **Gold Rates**, and drag it onto the home screen.
 
+## Install on an iPhone
+
+There is no iPhone app, because publishing one needs a paid Apple developer account. Instead, the free **Scriptable** app can run a small script as a home screen widget, using the same data.
+
+1. Install **Scriptable** from the App Store (free).
+2. On the iPhone, open the script and copy all of it:
+   `https://raw.githubusercontent.com/arfath-abbas/Mobile_Widget/main/ios/GoldRates.js`
+   (Select all, then Copy.)
+3. In Scriptable, tap **+** to make a new script, paste the code, and name it **Gold Rates**. Tap the play button to preview it.
+4. On the home screen, touch and hold an empty space, tap **+**, choose **Scriptable**, pick a size (small, medium or large), and add it.
+5. Touch and hold the new widget, tap **Edit Widget**, set **Script** to **Gold Rates**, and set **When Interacting** to **Run Script** so tapping refreshes it.
+
+iOS decides when widgets refresh, usually every 15 minutes to a few hours, so the numbers may lag a little.
+
 ## Project layout
 
 ```
 android/                 Android app (widget) - Kotlin
+ios/GoldRates.js         iPhone widget script for the Scriptable app
 scraper/fetch-rates.mjs  Scraper that writes data/rates.json
 data/rates.json          Latest prices (updated by the bot)
 docs/                    Website (GitHub Pages) and the preview image
