@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -74,6 +75,12 @@ class RatesWidget : AppWidgetProvider() {
                         .putInt("gold22", json.getInt("gold22"))
                         .putInt("gold18", json.getInt("gold18"))
                         .putInt("silver", json.getInt("silver"))
+                        // Price before the latest move. Falls back to the current price
+                        // (no change) if the file does not have it yet.
+                        .putInt("prevGold24", json.optInt("prevGold24", json.getInt("gold24")))
+                        .putInt("prevGold22", json.optInt("prevGold22", json.getInt("gold22")))
+                        .putInt("prevGold18", json.optInt("prevGold18", json.getInt("gold18")))
+                        .putInt("prevSilver", json.optInt("prevSilver", json.getInt("silver")))
                         .putString("updatedAt", json.getString("updatedAt"))
                         .apply()
                     true
@@ -98,6 +105,17 @@ class RatesWidget : AppWidgetProvider() {
             fun price(key: String) =
                 if (hasData) "\u20B9" + money.format(prefs.getInt(key, 0)) else "--"
 
+            // Change since the previous price move: green up, red down, grey if unchanged.
+            fun delta(key: String, prevKey: String): Pair<String, Int> {
+                if (!hasData) return Pair("", R.drawable.pill_same)
+                val diff = prefs.getInt(key, 0) - prefs.getInt(prevKey, prefs.getInt(key, 0))
+                return when {
+                    diff > 0 -> Pair("\u25B2 \u20B9" + money.format(diff), R.drawable.pill_up)
+                    diff < 0 -> Pair("\u25BC \u20B9" + money.format(-diff), R.drawable.pill_down)
+                    else -> Pair("\u2013 same", R.drawable.pill_same)
+                }
+            }
+
             val footer = when {
                 !hasData && offline -> context.getString(R.string.no_data_offline)
                 !hasData -> context.getString(R.string.loading)
@@ -114,6 +132,18 @@ class RatesWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.price_18k, price("gold18"))
                 views.setTextViewText(R.id.price_silver, price("silver"))
                 views.setTextViewText(R.id.footer, footer)
+
+                for ((viewId, pair) in listOf(
+                    R.id.delta_24k to delta("gold24", "prevGold24"),
+                    R.id.delta_22k to delta("gold22", "prevGold22"),
+                    R.id.delta_18k to delta("gold18", "prevGold18"),
+                    R.id.delta_silver to delta("silver", "prevSilver"),
+                )) {
+                    views.setTextViewText(viewId, pair.first)
+                    views.setInt(viewId, "setBackgroundResource", pair.second)
+                    // Hide the pill until there is data, so no empty bubble shows.
+                    views.setViewVisibility(viewId, if (hasData) View.VISIBLE else View.GONE)
+                }
 
                 // Tapping anywhere on the widget refreshes it.
                 val tap = PendingIntent.getBroadcast(

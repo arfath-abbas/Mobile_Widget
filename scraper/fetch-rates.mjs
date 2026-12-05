@@ -3,7 +3,7 @@
 //
 // If GoodReturns changes its page layout, only the IDs in SELECTORS below need fixing.
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -42,6 +42,18 @@ function extractPrice(html, id) {
   return value;
 }
 
+const KEYS = ["gold24", "gold22", "gold18", "silver"];
+
+// Reads the existing rates.json, or returns null if it is missing or unreadable.
+async function readPrevious(file) {
+  try {
+    const parsed = JSON.parse(await readFile(file, "utf8"));
+    return KEYS.every((k) => Number.isFinite(parsed[k])) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   const pages = new Map();
   for (const { url } of Object.values(SELECTORS)) {
@@ -64,15 +76,35 @@ async function main() {
     throw new Error(`Silver price looks implausible: ${rates.silver}`);
   }
 
+  const outFile =
+    process.env.RATES_FILE ||
+    resolve(dirname(fileURLToPath(import.meta.url)), "..", "data", "rates.json");
+
+  // Remember the price before the latest move, so the widget can show up/down arrows.
+  // The "previous" values only change when a price actually changes, so the arrow keeps
+  // showing the last move until the next one.
+  const previous = await readPrevious(outFile);
+  const changed = !previous || KEYS.some((k) => previous[k] !== rates[k]);
+
+  const prev = {};
+  for (const k of KEYS) {
+    const prevKey = "prev" + k[0].toUpperCase() + k.slice(1);
+    if (!previous) prev[prevKey] = rates[k]; // first ever run: no change to show
+    else if (changed) prev[prevKey] = previous[k]; // price moved: old price becomes "previous"
+    else prev[prevKey] = previous[prevKey] ?? previous[k]; // unchanged: keep earlier comparison
+  }
+
+  const nowIso = new Date().toISOString();
   const output = {
     city: "Bangalore",
     unit: "INR per gram",
     source: "goodreturns.in",
-    updatedAt: new Date().toISOString(),
+    updatedAt: nowIso,
+    changedAt: changed && previous ? nowIso : previous?.changedAt ?? nowIso,
     ...rates,
+    ...prev,
   };
 
-  const outFile = resolve(dirname(fileURLToPath(import.meta.url)), "..", "data", "rates.json");
   await mkdir(dirname(outFile), { recursive: true });
   await writeFile(outFile, JSON.stringify(output, null, 2) + "\n", "utf8");
   console.log("Wrote", outFile);
