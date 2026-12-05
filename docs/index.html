@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gold Rates widget for Android - Bangalore</title>
+  <meta name="description" content="A free Android home screen widget showing Bangalore 24K, 22K and 18K gold and silver prices per gram.">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f6f1e4;
+      color: #2b2410;
+      line-height: 1.55;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 32px 20px 56px; }
+    h1 { font-size: 2rem; margin: 0 0 8px; }
+    h2 { font-size: 1.25rem; margin: 32px 0 8px; }
+    .lead { font-size: 1.1rem; max-width: 40rem; margin: 0 0 24px; }
+    .hero { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+    .hero-text { flex: 1 1 300px; }
+
+    .button {
+      display: inline-block;
+      background: #1e1a12;
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .button:hover, .button:focus-visible { background: #3a3120; outline: 3px solid #e2a521; outline-offset: 2px; }
+    .note { font-size: 0.9rem; color: #5b4f2e; }
+
+    /* Widget (live preview) */
+    .widget {
+      width: 300px;
+      padding: 14px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #1e1a12, #0f0d09);
+      color: #e8d9a8;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .widget h3 { margin: 4px 6px 10px; font-size: 15px; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile { border-radius: 18px; padding: 14px; min-height: 136px; display: flex; flex-direction: column; justify-content: center; }
+    .tile .label { font-size: 16px; font-weight: 700; }
+    .tile .price { font-size: 26px; font-weight: 800; margin: 2px 0 8px; white-space: nowrap; }
+    .pill { align-self: flex-start; color: #fff; font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 14px; background: #6b7280; }
+    .pill.up { background: #15803d; }
+    .pill.down { background: #b91c1c; }
+    .t24 { background: linear-gradient(135deg, #ffe48f, #e2a521); color: #1e1604; }
+    .t22 { background: linear-gradient(135deg, #f7cd63, #c98a12); color: #1e1604; }
+    .t18 { background: linear-gradient(135deg, #f6c3a6, #c9825f); color: #2a1208; }
+    .ts  { background: linear-gradient(135deg, #eef1f5, #a9b2bd); color: #111418; }
+    .updated { text-align: center; font-size: 12px; margin: 10px 0 2px; color: #bfb48e; }
+    .caption { font-size: 0.85rem; color: #5b4f2e; margin-top: 10px; max-width: 300px; }
+
+    ol { padding-left: 1.2rem; }
+    li { margin-bottom: 6px; }
+    footer { margin-top: 40px; font-size: 0.9rem; color: #5b4f2e; }
+    a { color: #7a4a05; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Gold Rates widget</h1>
+  <p class="lead">A free Android home screen widget with today's Bangalore gold (24K, 22K, 18K) and silver prices per gram, and an arrow showing the last price move. No app to open and no login.</p>
+
+  <div class="hero">
+    <div class="hero-text">
+      <p><a class="button" href="https://github.com/arfath-abbas/Mobile_Widget/releases/latest/download/GoldRates.apk">Download the APK</a></p>
+      <p class="note">Android 7.0 or newer. The file installs outside the Play Store, so your phone will ask you to allow it once.</p>
+
+      <h2>How to install</h2>
+      <ol>
+        <li>Open this page on your Android phone and tap <strong>Download the APK</strong>.</li>
+        <li>If asked, allow "Install unknown apps" for your browser, then open the downloaded file and install it.</li>
+        <li>Touch and hold an empty space on the home screen and tap <strong>Widgets</strong>.</li>
+        <li>Find <strong>Gold Rates</strong> and drag it to the home screen.</li>
+        <li>Tap the widget any time to refresh the prices.</li>
+      </ol>
+      <p class="note">To update, download the APK again and install it over the old one.</p>
+    </div>
+
+    <div>
+      <div class="widget" id="widget" aria-label="Live preview of the widget">
+        <h3>Bangalore • per gram</h3>
+        <div class="grid">
+          <div class="tile t24"><span class="label">24K Gold</span><span class="price" id="p24">--</span><span class="pill" id="d24" hidden></span></div>
+          <div class="tile t22"><span class="label">22K Gold</span><span class="price" id="p22">--</span><span class="pill" id="d22" hidden></span></div>
+          <div class="tile t18"><span class="label">18K Gold</span><span class="price" id="p18">--</span><span class="pill" id="d18" hidden></span></div>
+          <div class="tile ts"><span class="label">Silver</span><span class="price" id="ps">--</span><span class="pill" id="ds" hidden></span></div>
+        </div>
+        <p class="updated" id="updated" aria-live="polite">Loading…</p>
+      </div>
+      <p class="caption">This preview shows the latest prices the widget reads, loaded live. The real widget looks the same on your home screen.</p>
+      <noscript><img src="widget-preview.svg" width="300" alt="Illustration of the widget with four price tiles"></noscript>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Every 6 hours a scheduled job on GitHub reads the Bangalore rates from <a href="https://www.goodreturns.in/gold-rates/bangalore.html">GoodReturns</a> and saves them in a small file. The widget downloads that file and shows the prices. Nothing runs on a server and there are no ads or tracking.</p>
+
+  <h2>Please note</h2>
+  <p>Prices are indicative and can differ from your jeweller's rate or other websites. Gold rates in India change about twice a day, so the widget can lag behind. This is not financial advice.</p>
+
+  <footer>
+    <a href="https://github.com/arfath-abbas/Mobile_Widget">Source code on GitHub</a> • MIT License
+  </footer>
+</main>
+
+<script>
+  var RATES_URL = "https://raw.githubusercontent.com/arfath-abbas/Mobile_Widget/main/data/rates.json";
+  var money = new Intl.NumberFormat("en-IN");
+
+  function show(priceId, pillId, now, prev) {
+    document.getElementById(priceId).textContent = "\u20B9" + money.format(now);
+    var pill = document.getElementById(pillId);
+    var diff = now - prev;
+    pill.className = "pill" + (diff > 0 ? " up" : diff < 0 ? " down" : "");
+    pill.textContent = diff > 0 ? "\u25B2 \u20B9" + money.format(diff)
+                     : diff < 0 ? "\u25BC \u20B9" + money.format(-diff)
+                     : "\u2013 same";
+    pill.hidden = false;
+  }
+
+  fetch(RATES_URL, { cache: "no-store" })
+    .then(function (r) { if (!r.ok) { throw new Error("HTTP " + r.status); } return r.json(); })
+    .then(function (d) {
+      show("p24", "d24", d.gold24, d.prevGold24 == null ? d.gold24 : d.prevGold24);
+      show("p22", "d22", d.gold22, d.prevGold22 == null ? d.gold22 : d.prevGold22);
+      show("p18", "d18", d.gold18, d.prevGold18 == null ? d.gold18 : d.prevGold18);
+      show("ps",  "ds",  d.silver, d.prevSilver == null ? d.silver : d.prevSilver);
+      var when = new Date(d.updatedAt).toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true
+      });
+      document.getElementById("updated").textContent = "Updated " + when;
+    })
+    .catch(function () {
+      document.getElementById("updated").textContent = "Could not load prices right now.";
+    });
+</script>
+</body>
+</html>

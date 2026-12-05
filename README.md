@@ -4,6 +4,14 @@ An Android home screen widget that shows today's **Bangalore** gold prices (24K,
 
 I built it for my parents: no app to open, no login, just the prices on the home screen. It costs nothing to run.
 
+<p align="center">
+  <img src="docs/widget-preview.svg" width="300" alt="Illustration of the Gold Rates widget: four tiles for 24K, 22K, 18K gold and silver with up and down markers">
+</p>
+
+**Website and download:** https://arfath-abbas.github.io/Mobile_Widget/
+
+> The image above is an illustration with sample numbers. The website shows the live prices.
+
 > Prices are scraped from [GoodReturns](https://www.goodreturns.in/) and are indicative only. They can differ from your jeweller's rate and from other websites. This is not financial advice.
 
 ## How it works
@@ -58,6 +66,7 @@ The widget never scrapes a website itself. If GoodReturns changes its page layou
 android/                 Android app (widget) - Kotlin
 scraper/fetch-rates.mjs  Scraper that writes data/rates.json
 data/rates.json          Latest prices (updated by the bot)
+docs/                    Website (GitHub Pages) and the preview image
 .github/workflows/
   update-rates.yml       Runs the scraper every 6 hours
   build-apk.yml          Builds the APK; publishes a Release from main
