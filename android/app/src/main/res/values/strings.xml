@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gold Rates</string>
+    <string name="title">Bangalore \u2022 per gram</string>
+    <string name="label_24k">24K Gold</string>
+    <string name="label_22k">22K Gold</string>
+    <string name="label_18k">18K Gold</string>
+    <string name="label_silver">Silver</string>
+    <string name="loading">Loading\u2026</string>
+    <string name="no_data_offline">No internet. Tap to retry</string>
+    <string name="offline_prefix">Offline \u2022 %1$s</string>
+    <string name="how_to_add">To see the rates, touch and hold an empty space on the home screen, tap Widgets, and add \"Gold Rates\".</string>
+</resources>
