@@ -2,14 +2,14 @@
   "city": "Bangalore",
   "unit": "INR per gram",
   "source": "goodreturns.in",
-  "updatedAt": "2026-12-17T21:59:31.086Z",
-  "changedAt": "2026-12-17T05:43:52.594Z",
-  "gold24": 12764,
-  "gold22": 11700,
-  "gold18": 9573,
+  "updatedAt": "2026-12-18T05:11:54.618Z",
+  "changedAt": "2026-12-18T05:11:54.618Z",
+  "gold24": 12737,
+  "gold22": 11675,
+  "gold18": 9553,
   "silver": 165,
-  "prevGold24": 12774,
-  "prevGold22": 11709,
-  "prevGold18": 9580,
-  "prevSilver": 164.9
+  "prevGold24": 12764,
+  "prevGold22": 11700,
+  "prevGold18": 9573,
+  "prevSilver": 165
 }
